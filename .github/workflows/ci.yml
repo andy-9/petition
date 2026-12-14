@@ -106,12 +106,15 @@ jobs:
 
           # Non-interactive SSH does not always load the Node version selected via
           # `uberspace tools version use node ...`, so load the user profile.
+          # Profiles may reference unset vars (e.g. PS1) in non-interactive shells.
+          set +ue
           for f in "$HOME/.bash_profile" "$HOME/.bashrc"; do
             if [ -f "$f" ]; then
               # shellcheck source=/dev/null
               . "$f"
             fi
           done
+          set -euo pipefail
 
           cd "$UBERSPACE_PATH"
           echo "node: $(node --version)"
