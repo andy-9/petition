@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   test:
-    name: Tests (Node 26)
+    name: Tests (Node 22)
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -99,4 +99,26 @@ jobs:
           set -euo pipefail
           ssh -p "$UBERSPACE_PORT" -i "$HOME/.ssh/id_ed25519" -o StrictHostKeyChecking=yes \
             "$UBERSPACE_USER@$UBERSPACE_HOST" \
-            "set -e; cd '$UBERSPACE_PATH'; node --version; npm ci --omit=dev --no-audit --no-fund; supervisorctl restart '$UBERSPACE_SERVICE'; supervisorctl status '$UBERSPACE_SERVICE'"
+            bash -s -- "$UBERSPACE_PATH" "$UBERSPACE_SERVICE" <<'REMOTE'
+          set -euo pipefail
+          UBERSPACE_PATH=$1
+          UBERSPACE_SERVICE=$2
+
+          # Non-interactive SSH does not always load the Node version selected via
+          # `uberspace tools version use node ...`, so load the user profile.
+          for f in "$HOME/.bash_profile" "$HOME/.bashrc"; do
+            if [ -f "$f" ]; then
+              # shellcheck source=/dev/null
+              . "$f"
+            fi
+          done
+
+          cd "$UBERSPACE_PATH"
+          echo "node: $(node --version)"
+          echo "npm: $(npm --version)"
+          node -e "const major = Number(process.versions.node.split('.')[0]); if (major < 22) { console.error('Expected Node >= 22 on Uberspace. On the server run: uberspace tools version use node 22'); process.exit(1); }"
+
+          npm ci --omit=dev --no-audit --no-fund
+          supervisorctl restart "$UBERSPACE_SERVICE"
+          supervisorctl status "$UBERSPACE_SERVICE" || (supervisorctl tail -200 "$UBERSPACE_SERVICE" stderr || true; exit 1)
+          REMOTE

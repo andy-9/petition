@@ -16,7 +16,7 @@ Depending on whether users register and sign, they will be shown different pages
 
 ### Prerequisites
 
-- Node.js 26 (see `.nvmrc`; if you use nvm, run `nvm use`).
+- Node.js 22 (see `.nvmrc`; if you use nvm, run `nvm use`).
 - PostgreSQL 13 or newer.
 
 ### 1. Install dependencies
