@@ -1,19 +1,39 @@
+// Load optional .env file (used on the server for credentials).
+try {
+    process.loadEnvFile();
+} catch (error) {
+    if (error.code !== "ENOENT") {
+        throw error;
+    }
+}
+
 const express = require("express");
 const app = express();
-const hb = require("express-handlebars");
+const { engine } = require("express-handlebars");
 const cookieSession = require("cookie-session");
 const db = require("./db.js");
-const csurf = require("csurf");
+const { csrfSync } = require("csrf-sync");
 const { hash, compare } = require("./bc");
 const helmet = require("helmet");
 const { exec } = require("child_process")
 
 //////////////////// HANDLEBARS BOILERPLATE ////////////////////
-app.engine("handlebars", hb());
+app.engine("handlebars", engine());
 app.set("view engine", "handlebars");
 
 //////////////////// MIDDLEWARE ////////////////////
-app.use(helmet());
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                // jQuery is loaded from a CDN in views/layouts/main.handlebars
+                "script-src": ["'self'", "https://code.jquery.com"],
+                // Avoid upgrading http://localhost assets to https:// in local development
+                "upgrade-insecure-requests": null,
+            },
+        },
+    })
+);
 
 app.use(
     express.urlencoded({
@@ -23,12 +43,20 @@ app.use(
 
 app.use(
     cookieSession({
-        secret: `Mein Kite ist wichtiger als D.`,
+        secret:
+            process.env.SESSION_SECRET ||
+            `Mein Kite ist wichtiger als D.`,
         maxAge: 1000 * 60 * 60 * 24 * 14,
     })
 );
 
-app.use(csurf());
+const { csrfSynchronisedProtection } = csrfSync({
+    // Forms send the token in a hidden `_csrf` field
+    getTokenFromRequest: (req) =>
+        req.body?._csrf || req.headers["x-csrf-token"],
+});
+
+app.use(csrfSynchronisedProtection);
 
 app.use((req, res, next) => {
     res.set("X-Frame-Options", "deny");
@@ -40,7 +68,11 @@ app.use(express.static("./public"));
 
 app.use(function (err, req, res, next) {
     console.error("error in middleware:", err.stack);
-    res.status(500).send("Something broke, status code 500!");
+    const status = err.statusCode || err.status || 500;
+    if (status === 403) {
+        return res.status(403).send("Invalid CSRF token, status code 403!");
+    }
+    res.status(status).send("Something broke, status code 500!");
 });
 
 //////////////////// ROUTES ////////////////////
@@ -517,3 +549,5 @@ if (require.main === module) {
         console.log("petition server is listening")
     );
 }
+
+module.exports = app;

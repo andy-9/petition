@@ -14,7 +14,7 @@ module.exports.requireNoSignature = (req, res, next) => {
     }
 };
 
-module.exports.requireLoggedOutUser = (req, res, next) {
+module.exports.requireLoggedOutUser = (req, res, next) => {
     if (req.session.user) {
         res.redirect("/petition");
     } else {
