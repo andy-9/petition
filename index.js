@@ -67,11 +67,13 @@ app.use((req, res, next) => {
 app.use(express.static("./public"));
 
 app.use(function (err, req, res, next) {
-    console.error("error in middleware:", err.stack);
     const status = err.statusCode || err.status || 500;
     if (status === 403) {
+        // Expected for bots/scanners that POST without a valid CSRF token.
+        console.warn("Blocked invalid CSRF request:", req.method, req.originalUrl);
         return res.status(403).send("Invalid CSRF token, status code 403!");
     }
+    console.error("error in middleware:", err.stack);
     res.status(status).send("Something broke, status code 500!");
 });
 
