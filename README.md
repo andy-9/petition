@@ -57,7 +57,7 @@ docker exec -i petition-db psql -U postgres -d petition < signatures.sql
 npm start
 ```
 
-Open <http://localhost:8080>. `/` redirects to `/register`; create an account there, fill in the profile, and draw a signature to complete the flow. Use `PORT=3000 npm start` to choose another port.
+Open <http://localhost:8082>. `/` redirects to `/register`; create an account there, fill in the profile, and draw a signature to complete the flow. Use `PORT=3000 npm start` to choose another port.
 
 No secrets or `.env` file is required for local development. The `mail` notification in `index.js` only runs when `NODE_ENV=production`.
 
@@ -94,17 +94,17 @@ ssh-copy-id -i ~/.ssh/uberspace_petition.pub andy@leo.uberspace.de
 gh secret set UBERSPACE_SSH_KEY --repo andy-9/petition < ~/.ssh/uberspace_petition
 ```
 
-The same key can be used for all three apps: add its public key to Uberspace once, then add the private key as `UBERSPACE_SSH_KEY` in each repository.
+Add the public key to Uberspace once, then add the private key as `UBERSPACE_SSH_KEY` to the repository secrets.
 
 The workflow defaults to host `leo.uberspace.de`, user `andy`, port `22`, path `/home/andy/code/petition` and supervisor service `petition`. Override any of them with repository variables (**Settings → Secrets and variables → Actions → Variables**):
 
-| Variable | Default |
-| --- | --- |
-| `UBERSPACE_HOST` | `leo.uberspace.de` |
-| `UBERSPACE_USER` | `andy` |
-| `UBERSPACE_PORT` | `22` |
-| `UBERSPACE_PATH` | `/home/andy/code/petition` |
-| `UBERSPACE_SERVICE` | `petition` |
+| Variable            | Default                    |
+| ------------------- | -------------------------- |
+| `UBERSPACE_HOST`    | `leo.uberspace.de`         |
+| `UBERSPACE_USER`    | `andy`                     |
+| `UBERSPACE_PORT`    | `22`                       |
+| `UBERSPACE_PATH`    | `/home/andy/code/petition` |
+| `UBERSPACE_SERVICE` | `petition`                 |
 
 ### Server credentials
 
