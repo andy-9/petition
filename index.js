@@ -99,18 +99,16 @@ app.post("/register", (req, res) => {
   if (first != "" && last != "" && email != "" && password != "") {
     hash(password)
       .then((hashedPw) => {
-        console.log("hashed password:", hashedPw);
         return db.addUser(first, last, email, hashedPw);
       })
       .then((response) => {
-        console.log("response:", response);
         req.session.user = {
           id: response.rows[0].id,
         };
         res.redirect("/profile");
       })
       .catch((err) => {
-        console.log("POST /register, catch:", err);
+        console.error("POST /register, catch:", err);
         res.render("register", { error: true });
       });
   } else {
@@ -151,7 +149,7 @@ app.post("/profile", (req, res) => {
         res.redirect("/petition");
       })
       .catch((err) => {
-        console.log("POST /profile, redirect to /petition, catch:", err);
+        console.error("POST /profile, redirect to /petition, catch:", err);
         res.redirect("/petition");
       });
   }
@@ -175,7 +173,7 @@ app.get("/profile/edit", (req, res) => {
         });
       })
       .catch((err) => {
-        console.log("GET /edit, catch:", err);
+        console.error("GET /edit, catch:", err);
       });
   }
 });
@@ -236,7 +234,7 @@ app.post("/profile/edit", (req, res) => {
         res.render("edit", {
           error: true,
         });
-        console.log(
+        console.error(
           "POST /edit, catch in update/upsert without password:",
           err,
         );
@@ -252,7 +250,7 @@ app.post("/profile/edit", (req, res) => {
             console.log("POST /edit, update age, city, url in database");
           })
           .catch((err) => {
-            console.log("POST /edit, catch in upsert with password:", err);
+            console.error("POST /edit, catch in upsert with password:", err);
           });
       })
       .then(() => {
