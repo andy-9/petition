@@ -268,7 +268,7 @@ app.post("/profile/edit", (req, res) => {
         });
       })
       .catch((err) => {
-        console.log("POST /edit, catch with password:", err);
+        console.error("POST /edit, catch with password:", err);
         res.render("edit", { error: true });
       });
   }
@@ -313,7 +313,7 @@ app.post("/login", (req, res) => {
               }
             })
             .catch((err) => {
-              console.log("POST /login, catch in hasUserSigned:", err);
+              console.error("POST /login, catch in hasUserSigned:", err);
               res.render("login", {
                 error: true,
               });
@@ -326,7 +326,7 @@ app.post("/login", (req, res) => {
         }
       })
       .catch((err) => {
-        console.log("POST /login, catch in getHashByEmail:", err);
+        console.error("POST /login, catch in getHashByEmail:", err);
         res.render("login", {
           error: true,
         });
@@ -361,7 +361,7 @@ app.post("/petition", (req, res) => {
         res.redirect("/thanks");
       })
       .catch((err) => {
-        console.log("POST /petition, no signature, catch:", err);
+        console.error("POST /petition, no signature, catch:", err);
       });
   } else {
     res.render("petition", {
@@ -406,7 +406,7 @@ app.get("/thanks", (req, res) => {
         currentFirstName = result.first;
       })
       .catch((err) => {
-        console.log("GET /thanks, catch in getCurrentFirstNameById:", err);
+        console.error("GET /thanks, catch in getCurrentFirstNameById:", err);
       });
 
     db.getNumberOfSignees()
@@ -414,7 +414,7 @@ app.get("/thanks", (req, res) => {
         amountOfSignees = result;
       })
       .catch((err) => {
-        console.log("GET /thanks, catch in getNumberOfSignees:", err);
+        console.error("GET /thanks, catch in getNumberOfSignees:", err);
       });
 
     db.getCurrentSignatureById(idSig)
@@ -426,7 +426,7 @@ app.get("/thanks", (req, res) => {
         });
       })
       .catch((err) => {
-        console.log("GET /thanks, catch in getCurrentSignatureById:", err);
+        console.error("GET /thanks, catch in getCurrentSignatureById:", err);
       });
   }
 });
@@ -441,7 +441,7 @@ app.post("/thanks/delete", (req, res) => {
       res.redirect("/petition");
     })
     .catch((err) => {
-      console.log("POST /delete signature, error:", err);
+      console.error("POST /delete signature, error:", err);
     });
 });
 
@@ -459,7 +459,7 @@ app.get("/signers", (req, res) => {
         });
       })
       .catch((err) => {
-        console.log("error in getFullInfoOfSignees:", err);
+        console.error("error in getFullInfoOfSignees:", err);
       });
   }
 });
@@ -481,7 +481,7 @@ app.get("/signers/:city", (req, res) => {
         currentFirstName = result.first;
       })
       .catch((err) => {
-        console.log("GET /city, catch in getCurrentFirstNameById:", err);
+        console.error("GET /city, catch in getCurrentFirstNameById:", err);
       });
 
     db.getCityOfSignee(city)
@@ -498,7 +498,7 @@ app.get("/signers/:city", (req, res) => {
         });
       })
       .catch((err) => {
-        console.log("GET /city, catch in getCityOfSignee:", err);
+        console.error("GET /city, catch in getCityOfSignee:", err);
       });
   }
 });
